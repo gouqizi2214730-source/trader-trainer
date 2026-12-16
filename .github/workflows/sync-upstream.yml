@@ -1,0 +1,86 @@
+name: 每日自动同步上游仓库 (Auto Sync Upstream)
+
+on:
+  schedule:
+    # 每天 UTC 02:23（北京时间 10:23）自动检查并同步
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-auto-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 同步上游仓库最新提交
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          REPO_JSON=$(gh api "repos/$REPO")
+          DEFAULT_BRANCH=$(printf '%s' "$REPO_JSON" | jq -r '.default_branch // empty')
+          PARENT_REPO=$(printf '%s' "$REPO_JSON" | jq -r '.parent.full_name // empty')
+          PARENT_BRANCH=$(printf '%s' "$REPO_JSON" | jq -r '.parent.default_branch // empty')
+
+          if [ -z "$PARENT_REPO" ] || [ -z "$PARENT_BRANCH" ]; then
+            echo "当前仓库不是 Fork 仓库，跳过同步。"
+            exit 0
+          fi
+
+          if [ "$BRANCH" = "$DEFAULT_BRANCH" ]; then
+            UPSTREAM_BRANCH="$PARENT_BRANCH"
+          else
+            UPSTREAM_BRANCH="$BRANCH"
+          fi
+
+          echo "正在从上游 ${PARENT_REPO}@${UPSTREAM_BRANCH} 同步至 ${REPO}@${BRANCH}..."
+
+          if MERGE_OUT=$(gh api -X POST "repos/$REPO/merge-upstream" -f "branch=$BRANCH" 2>&1); then
+            echo "$MERGE_OUT"
+            echo "已通过 GitHub merge-upstream API 完成同步。"
+            exit 0
+          fi
+
+          echo "merge-upstream API 未直接完成，尝试回退到 Git 合并。接口返回："
+          echo "$MERGE_OUT"
+
+          git clone --no-tags --single-branch --branch "$BRANCH" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" work
+          cd work
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "https://github.com/${PARENT_REPO}.git"
+
+          if ! git ls-remote --exit-code --heads upstream "refs/heads/${UPSTREAM_BRANCH}" >/dev/null 2>&1; then
+            echo "::error::上游仓库 ${PARENT_REPO} 不存在分支 ${UPSTREAM_BRANCH}，无法同步。"
+            exit 1
+          fi
+
+          git fetch upstream "$UPSTREAM_BRANCH" --no-tags
+
+          if git merge-base --is-ancestor "upstream/${UPSTREAM_BRANCH}" HEAD; then
+            echo "当前分支已包含上游最新提交，无需合并。"
+            exit 0
+          fi
+
+          if git merge --no-edit -m "chore(sync): auto-merge upstream ${PARENT_REPO}@${UPSTREAM_BRANCH}" "upstream/${UPSTREAM_BRANCH}"; then
+            if ! git push origin "HEAD:${BRANCH}"; then
+              echo "::error::推送合并结果失败。若上游修改了 .github/workflows/ 下的文件，默认 GITHUB_TOKEN 无 workflow 权限，请在 GitHub 仓库首页手动点击一次 Sync fork，或改用具备 workflow 权限的 PAT。"
+              exit 1
+            fi
+            echo "Git 自动合并并推送成功。"
+          else
+            echo "冲突文件列表："
+            git diff --name-only --diff-filter=U || true
+            git merge --abort || true
+            echo "::error::与上游 ${PARENT_REPO}@${UPSTREAM_BRANCH} 存在合并冲突，已中止合并并保留本地修改，请手动处理。"
+            exit 1
+          fi
