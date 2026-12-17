@@ -6565,3 +6565,272 @@ input {
     grid-template-columns: 1fr;
   }
 }
+
+/* ================= MACD & RSI SUB-PANES + HOMEPAGE TELEGRAM ICON ================= */
+.swiss-tg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  background: #0d1015;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  color: #cbd5e1;
+  text-decoration: none;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.swiss-tg-btn:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.subpane-ind-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.subpane-ind-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+}
+
+.subpane-params-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 20px;
+}
+
+.subpane-params-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.subpane-params-row input[type='number'] {
+  width: 48px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.indicator-subpane {
+  position: relative;
+  flex-shrink: 0;
+  border-top: 1px solid var(--border-subtle);
+  background: #090a0c;
+}
+
+.subpane-resizer {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  cursor: ns-resize;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.subpane-resizer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 2px;
+  background: transparent;
+  transition: background 0.12s ease;
+}
+
+.subpane-resizer:hover::before,
+.subpane-resizer.dragging::before {
+  background: #f2f4f7;
+}
+
+.subpane-resizer-grip {
+  width: 34px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.25);
+  transition: background 0.12s ease, width 0.12s ease;
+}
+
+.subpane-resizer:hover .subpane-resizer-grip,
+.subpane-resizer.dragging .subpane-resizer-grip {
+  width: 48px;
+  background: #f2f4f7;
+}
+
+.subpane-chart-host {
+  width: 100%;
+  height: 100%;
+}
+
+.subpane-legend {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  background: rgba(9, 10, 12, 0.78);
+  padding: 2px 6px;
+  border-radius: 2px;
+  pointer-events: auto;
+}
+
+.subpane-title {
+  color: #f2f4f7;
+  font-weight: 600;
+}
+
+.subpane-ref-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.subpane-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  margin-left: 2px;
+}
+
+.subpane-close-btn:hover {
+  color: var(--down-red);
+}
+
+/* Minimalist Swiss Precision Creator Footer */
+.swiss-footer {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: auto;
+  padding: 18px 24px 26px;
+}
+
+.swiss-footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.swiss-footer-credit {
+  letter-spacing: 0.02em;
+}
+
+.swiss-footer-links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.swiss-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.14s ease;
+}
+
+.swiss-footer-links a:hover {
+  color: #f2f4f7;
+}
+
+@media (max-width: 900px) {
+  .swiss-footer {
+    padding: 16px 14px 24px;
+  }
+  .swiss-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* Subtle UTC Timezone Hover Hint in Terminal Topbar */
+.clock-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.utc-info-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  cursor: help;
+  transition: color 0.14s ease;
+}
+
+.utc-info-trigger:hover,
+.utc-info-trigger:focus {
+  color: var(--text-primary);
+  outline: none;
+}
+
+.utc-info-tooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -8px;
+  width: 248px;
+  z-index: 80;
+  background: #0d1015;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  padding: 8px 10px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  white-space: normal;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  visibility: hidden;
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+}
+
+.utc-info-trigger:hover .utc-info-tooltip,
+.utc-info-trigger:focus .utc-info-tooltip {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
