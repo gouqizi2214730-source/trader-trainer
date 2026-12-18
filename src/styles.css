@@ -6139,7 +6139,7 @@ input {
 /* ================= PR #2: MULTI-ASSET LAUNCHER, LEADERBOARD FILTER & WEEKEND MODAL ================= */
 .swiss-asset-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -6147,7 +6147,7 @@ input {
   background: transparent;
   border: none;
   border-right: 1px solid var(--border-subtle);
-  padding: 14px 16px;
+  padding: 13px 12px;
   text-align: left;
   color: var(--text-secondary);
   cursor: pointer;
@@ -6334,7 +6334,25 @@ input {
   justify-content: center;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
+  .swiss-asset-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .swiss-asset-cell {
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 11px 14px;
+  }
+  .swiss-asset-cell:nth-child(2n) {
+    border-right: none;
+  }
+  .swiss-asset-cell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    border-right: none;
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 560px) {
   .swiss-asset-bar {
     grid-template-columns: 1fr;
   }
@@ -6343,9 +6361,15 @@ input {
     border-bottom: 1px solid var(--border-subtle);
     padding: 11px 14px;
   }
+  .swiss-asset-cell:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
   .swiss-asset-cell:last-child {
     border-bottom: none;
   }
+}
+
+@media (max-width: 900px) {
   .weekend-info-grid {
     grid-template-columns: 1fr;
   }
